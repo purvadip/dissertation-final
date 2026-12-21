@@ -160,7 +160,7 @@ Python · sentence-transformers · FAISS · OpenAI API · Streamlit · NumPy · 
 
 ## Changes since submission
 
-The code exactly as submitted is tagged [`v1.0-dissertation`](https://github.com/purvadip/dissertation-final/tree/v1.0-dissertation). Version 2.0 restructures it into a tested package with a CLI and web app, and makes these changes:
+The code exactly as submitted is kept on the [`dissertation-submission`](https://github.com/purvadip/dissertation-final/tree/dissertation-submission) branch. Version 2.0 restructures it into a tested package with a CLI and web app, and makes these changes:
 
 - The API key comes from the environment instead of source code. The original placeholder check could never trigger.
 - An offline extractive mode was added.
