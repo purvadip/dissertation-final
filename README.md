@@ -30,7 +30,7 @@ Two questions follow, and this project answers both:
 - **An interactive framework explorer.** A tier × severity matrix shows the nine practitioner-derived factors with their indicators and statutory anchors.
 - **Built-in evaluation.** It includes 15 factual look-ups with verifiable answers and 12 realistic SME scenarios, and the results are saved as JSON.
 - **Ethics by design.** Interview transcripts can never enter the corpus: the loader refuses any `Interview_*` file, and a test enforces it.
-- **Engineering basics.** The index is cached on disk, configuration comes from environment variables, the code is a package with a CLI, there are 16 tests, and CI runs on Python 3.10 and 3.12.
+- **Engineering basics.** The index is cached on disk, configuration comes from environment variables, the code is a package with a CLI, there are 17 tests, and CI runs on Python 3.10 and 3.12.
 
 ## Quick start
 

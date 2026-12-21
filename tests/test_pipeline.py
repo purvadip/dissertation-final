@@ -49,3 +49,31 @@ def test_index_cache_is_reused(settings):
 
     Retriever.build(settings, embed=hashing_embedder())
     assert list(settings.cache_dir.glob("index-*.npy"))
+
+
+def test_llm_mode_sends_grounded_prompt(assistant, monkeypatch):
+    """The GPT path, with a fake OpenAI client (no network, no key)."""
+    import sys
+    import types
+
+    calls = {}
+
+    class FakeCompletions:
+        def create(self, **kwargs):
+            calls.update(kwargs)
+            message = types.SimpleNamespace(content="AED 10,000 (Cabinet Decision No. 75 of 2023).")
+            return types.SimpleNamespace(choices=[types.SimpleNamespace(message=message)])
+
+    class FakeOpenAI:
+        def __init__(self, api_key):
+            calls["api_key"] = api_key
+            self.chat = types.SimpleNamespace(completions=FakeCompletions())
+
+    monkeypatch.setitem(sys.modules, "openai", types.SimpleNamespace(OpenAI=FakeOpenAI))
+    monkeypatch.setattr(assistant, "api_key", "sk-test")
+
+    answer = assistant.ask("What is the late registration penalty?")
+    assert answer.mode == "llm" and "10,000" in answer.answer
+    assert calls["api_key"] == "sk-test" and calls["temperature"] == 0
+    assert calls["messages"][0]["content"].startswith("You are a UAE corporate tax compliance assistant")
+    assert "[Source:" in calls["messages"][1]["content"]
