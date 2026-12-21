@@ -1,4 +1,6 @@
-numpy
-faiss-cpu
-sentence-transformers
-openai
+# Runtime + demo app. Install with: pip install -r requirements.txt
+numpy>=1.26
+faiss-cpu>=1.8
+sentence-transformers>=3.0
+openai>=1.40
+streamlit>=1.46

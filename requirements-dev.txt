@@ -1,0 +1,5 @@
+# Lightweight set for tests/CI: the test suite uses a built-in hashing embedder,
+# so it needs neither PyTorch nor a model download.
+numpy>=1.26
+faiss-cpu>=1.8
+pytest>=8

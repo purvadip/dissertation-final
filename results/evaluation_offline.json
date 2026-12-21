@@ -1,0 +1,299 @@
+{
+  "mode": "offline",
+  "metric": "expected value in top-5 retrieved passages",
+  "embedding_model": "all-MiniLM-L6-v2",
+  "llm_model": null,
+  "passed": 15,
+  "total": 15,
+  "by_factor": {
+    "A1": {
+      "passed": 2,
+      "total": 2
+    },
+    "A2": {
+      "passed": 2,
+      "total": 2
+    },
+    "B1": {
+      "passed": 2,
+      "total": 2
+    },
+    "B3": {
+      "passed": 2,
+      "total": 2
+    },
+    "D2": {
+      "passed": 3,
+      "total": 3
+    },
+    "D3": {
+      "passed": 4,
+      "total": 4
+    }
+  },
+  "run_at": "2026-12-21T14:01:13+00:00",
+  "results": [
+    {
+      "id": "E01",
+      "factor": "D2",
+      "question": "What is the corporate tax rate on taxable income above AED 375,000?",
+      "expected_keywords": [
+        "9%",
+        "nine percent"
+      ],
+      "passed": true,
+      "answer": "Most relevant extracts from the legislation (offline mode, no LLM):\n\n> Rate Taxable Income (AED) Corporate Tax Payable (AED) 0% 375,000 0 9% 14,625,000 1,316,250 Total Corporate Tax Payable for all three companies 1,316,250 General Corporate Tax Guide | Corporate Tax | CTGGCT1 111 9.2.2.\n> — *CTGGCT1-Corporate-Tax-General-Guide.txt*\n\n> Rate Taxable Income (AED) Corporate Tax Payable (AED) 0% 375,000 0 9% 4,625,000 416,250 Total Corporate Tax due per company 416,250 Total Corporate Tax Payable for all three companies 1,248,750 If these companies formed a Tax Group, the Corporate Tax due on their total Taxable Income of AED 15,000,000 would be AED 1,316,250.\n> — *CTGGCT1-Corporate-Tax-General-Guide.txt*\n\n> Unlike ordinary Taxable Persons, Qualifying Free Zone Persons are not entitled to a 0% rate on their first AED 375,000 of Taxable Income that is not Qualifying Income.\n> — *CTGGCT1-Corporate-Tax-General-Guide.txt*",
+      "sources": [
+        "CTGGCT1-Corporate-Tax-General-Guide.txt",
+        "CTGTP1-Transfer-Pricing-Guide.txt",
+        "Determination-of-Taxable-Income-Guide.txt",
+        "Federal-Decree-Law-No-47-of-2022-and-amendments.txt"
+      ],
+      "top_score": 0.6735
+    },
+    {
+      "id": "E02",
+      "factor": "D3",
+      "question": "What is the penalty for failing to register for corporate tax on time?",
+      "expected_keywords": [
+        "10,000",
+        "AED 10,000"
+      ],
+      "passed": true,
+      "answer": "Most relevant extracts from the legislation (offline mode, no LLM):\n\n> Since Company C submits its Tax Return within seven months from the end of its first Tax Period, the FTA waives the Late Registration Penalty of AED 10,000 in Company C’s EmaraTax Corporate Tax account.\n> — *CTP006-Waiver-Late-Registration-Penalty.txt*\n\n> Persons that were subject to a Late Registration Penalty and subsequently became exempt from Corporate Tax following an application approved by the FTA, may also benefit from this waiver, if they submit their annual declaration within seven months from the end of their first Financial Year, instead of nine months.\n> — *CTP006-Waiver-Late-Registration-Penalty.txt*\n\n> Failure of the Taxable Person to submit a Tax Registration application within the timeframe specified by the Authority in accordance with the Corporate Tax Law. 1 10,000 1 Added as per Cabinet Decision No. 10 of 2024\n> — *Cabinet-Decision-No-75-of-2023-and-amendments-Penalties.txt*",
+      "sources": [
+        "CTP006-Waiver-Late-Registration-Penalty.txt",
+        "Cabinet-Decision-No-75-of-2023-and-amendments-Penalties.txt"
+      ],
+      "top_score": 0.6887
+    },
+    {
+      "id": "E03",
+      "factor": "A1",
+      "question": "How long must a taxable person keep records for corporate tax purposes?",
+      "expected_keywords": [
+        "seven",
+        "7 years",
+        "seven years"
+      ],
+      "passed": true,
+      "answer": "Most relevant extracts from the legislation (offline mode, no LLM):\n\n> How long should records be kept? Taxable Persons and Exempt Persons must keep records and documents for seven years following the end of the Tax Period to which they relate.412 This requirement applies to the Tax Period to which the documents relate, and not the Tax Period in which they were created.\n> — *CTGGCT1-Corporate-Tax-General-Guide.txt*\n\n> Notwithstanding the provisions of the Tax Procedures Law, a Taxable Person shall maintain all records and documents for a period of (7) seven years following the end of the Tax Period to which they relate that: a.\n> — *Federal-Decree-Law-No-47-of-2022-and-amendments.txt*\n\n> Record keeping Mr X is a Resident Person for Corporate Tax purposes.\n> — *CTGSBR-Small-Business-Relief-Guide.txt*",
+      "sources": [
+        "CTGGCT1-Corporate-Tax-General-Guide.txt",
+        "CTGSBR-Small-Business-Relief-Guide.txt",
+        "Federal-Decree-Law-No-47-of-2022-and-amendments.txt"
+      ],
+      "top_score": 0.7122
+    },
+    {
+      "id": "E04",
+      "factor": "D2",
+      "question": "What is the revenue threshold for small business relief?",
+      "expected_keywords": [
+        "3,000,000",
+        "3 million",
+        "AED 3"
+      ],
+      "passed": true,
+      "answer": "Most relevant extracts from the legislation (offline mode, no LLM):\n\n> Revenue threshold In order to elect for Small Business Relief, an eligible Taxable Person’s Revenue must be below or equal to AED 3,000,000 for the relevant Tax Period and all previous Tax Periods4.\n> — *CTGSBR-Small-Business-Relief-Guide.txt*\n\n> However, if its Revenue for the 31 December 2025 Tax Period does exceed AED 3,000,000, it will no longer be eligible for Small Business Relief.\n> — *CTGSBR-Small-Business-Relief-Guide.txt*\n\n> Who is not eligible for Small Business Relief? Small Business Relief will be available to UAE Resident Persons whose Revenue does not exceed AED 3,000,000 for the relevant Tax Period and all previous Tax Periods.\n> — *CTGSBR-Small-Business-Relief-Guide.txt*",
+      "sources": [
+        "CTGSBR-Small-Business-Relief-Guide.txt",
+        "Ministerial-Decision-No-73-of-2023-Small-Business-Relief.txt"
+      ],
+      "top_score": 0.7124
+    },
+    {
+      "id": "E05",
+      "factor": "B3",
+      "question": "What is the de minimis threshold for qualifying free zone person status?",
+      "expected_keywords": [
+        "5%",
+        "5,000,000",
+        "five percent"
+      ],
+      "passed": true,
+      "answer": "Most relevant extracts from the legislation (offline mode, no LLM):\n\n> The non-qualifying Revenue must meet the de minimis requirements The de minimis requirements are met if the Free Zone Person’s non-qualifying Revenue does not exceed the lower of: • AED 5,000,000, or • 5% of its total Revenue.\n> — *CTGFZP1-Free-Zone-Persons-Guide.txt*\n\n> The de minimis requirements are satisfied where the non-qualifying Revenue 132 derived by the Qualifying Free Zone Person in a Tax Period does not exceed the lower of:133 • 5% of the total Revenue of the Qualifying Free Zone Person in that Tax Period.\n> — *CTGTXR1-Corporate-Tax-Returns-Guide.txt*\n\n> Taxation of a QFZP If the Free Zone Person meets all the conditions (including the de minimis requirements) to be a QFZP, it will be subject to Corporate Tax at the following rates: • 0% on its Qualifying Income, and • 9% on its Taxable Income that is not Qualifying Income.\n> — *CTGFZP1-Free-Zone-Persons-Guide.txt*",
+      "sources": [
+        "Basic-Tax-Bulletin-Free-Zone-Persons.txt",
+        "CTGFZP1-Free-Zone-Persons-Guide.txt",
+        "CTGGCT1-Corporate-Tax-General-Guide.txt",
+        "CTGTXR1-Corporate-Tax-Returns-Guide.txt"
+      ],
+      "top_score": 0.7106
+    },
+    {
+      "id": "E06",
+      "factor": "D3",
+      "question": "When must a corporate tax return be filed after the end of the tax period?",
+      "expected_keywords": [
+        "nine months",
+        "9 months"
+      ],
+      "passed": true,
+      "answer": "Most relevant extracts from the legislation (offline mode, no LLM):\n\n> Overview of a Tax Return A Taxable Person is required to submit a Tax Return and pay any Corporate Tax due to the FTA within 9 months of the end of its Tax Period.1 This is a self-assessment process.\n> — *CTGTXR1-Corporate-Tax-Returns-Guide.txt*\n\n> Group, replace a Parent Company in a Tax Group, or cease to be a Tax Group;397 • To deregister for Corporate Tax;398 and • To change their Tax Period.399 Tax Returns and payments Consistent with Corporate Tax being a self-assessed regime, Taxable Persons should pay Corporate Tax and file their Corporate Tax Return within 9 months from the end of the relevant Tax Period.400 For example, a Taxable Person with a Financial Year ending on 31 December is required to file their Tax Return and pay Corporate Tax on or before 30 September the following year.\n> — *CTGGCT1-Corporate-Tax-General-Guide.txt*\n\n> A Tax Return must be completed and filed online through EmaraTax.\n> — *CTGTXR1-Corporate-Tax-Returns-Guide.txt*",
+      "sources": [
+        "CT-Registration-of-Juridical-Persons-Guide.txt",
+        "CTGACS1-Accounting-Standards-Guide.txt",
+        "CTGGCT1-Corporate-Tax-General-Guide.txt",
+        "CTGTXR1-Corporate-Tax-Returns-Guide.txt",
+        "CTP006-Waiver-Late-Registration-Penalty.txt"
+      ],
+      "top_score": 0.6643
+    },
+    {
+      "id": "E07",
+      "factor": "A2",
+      "question": "What accounting standard can an SME with revenue below AED 50 million use?",
+      "expected_keywords": [
+        "IFRS for SMEs",
+        "ifrs for sme"
+      ],
+      "passed": true,
+      "answer": "Most relevant extracts from the legislation (offline mode, no LLM):\n\n> However, Taxable Persons that earn Revenue that does not exceed AED 50 million may apply IFRS for SMEs.11 The Revenue amount (of AED 50 million) must be considered in line with the arm’s length standard.\n> — *Determination-of-Taxable-Income-Guide.txt*\n\n> does not exceed AED 3 million in a Tax Period may use the Cash Basis of Accounting.9 Once a Taxable Person’s Revenue exceeds AED 3 million in a Tax Period, they must prepare Financial Statements using the Accrual Basis of Accounting, except under exceptional circumstances and following the FTA’s approval.10 The Revenue amount (of AED 3 million) must be considered in line with the arm’s length standard.\n> — *Determination-of-Taxable-Income-Guide.txt*\n\n> However, a Person may prepare Financial Statements using the Cash Basis of Accounting, where the Person derives Revenue that does not exceed AED 3 million, as explained in Section 4.2.1.\n> — *CTGACS1-Accounting-Standards-Guide.txt*",
+      "sources": [
+        "CTGACS1-Accounting-Standards-Guide.txt",
+        "CTGGCT1-Corporate-Tax-General-Guide.txt",
+        "Determination-of-Taxable-Income-Guide.txt"
+      ],
+      "top_score": 0.6168
+    },
+    {
+      "id": "E08",
+      "factor": "D3",
+      "question": "What is the monthly penalty for late filing of a corporate tax return?",
+      "expected_keywords": [
+        "500",
+        "AED 500"
+      ],
+      "passed": true,
+      "answer": "Most relevant extracts from the legislation (offline mode, no LLM):\n\n> Since Company C submits its Tax Return within seven months from the end of its first Tax Period, the FTA waives the Late Registration Penalty of AED 10,000 in Company C’s EmaraTax Corporate Tax account.\n> — *CTP006-Waiver-Late-Registration-Penalty.txt*\n\n> A monthly penalty of 1% on the Tax Difference, for each month or part thereof, to be applied as of the date following the due date of the relevant Tax Return, the submission of the Tax refund application, or the Notification of the Tax Assessment and until the date the Voluntary Disclosure is submitted. 11.\n> — *Cabinet-Decision-No-75-of-2023-and-amendments-Penalties.txt*\n\n> A monthly penalty of 1% on the Tax Difference, for each month or part thereof, to be applied as follows: a.\n> — *Cabinet-Decision-No-75-of-2023-and-amendments-Penalties.txt*",
+      "sources": [
+        "CTGGCT1-Corporate-Tax-General-Guide.txt",
+        "CTP006-Waiver-Late-Registration-Penalty.txt",
+        "Cabinet-Decision-No-75-of-2023-and-amendments-Penalties.txt"
+      ],
+      "top_score": 0.7218
+    },
+    {
+      "id": "E09",
+      "factor": "B1",
+      "question": "What ownership percentage triggers the related party definition between two companies?",
+      "expected_keywords": [
+        "50%",
+        "fifty percent"
+      ],
+      "passed": true,
+      "answer": "Most relevant extracts from the legislation (offline mode, no LLM):\n\n> As the indirect ownership interest is more than 50%, Company D is a Related Party of Company A. 4.4.1.4.\n> — *CTGTP1-Transfer-Pricing-Guide.txt*\n\n> Two or more juridical persons can also be considered as Related Parties where one juridical person, alone or together with its Related Parties, directly or indirectly owns a 50% or greater ownership interest in the other juridical person.\n> — *CTGTP1-Transfer-Pricing-Guide.txt*\n\n> The percentage of ownership interest of Company A in Company D is 100% X 90% X 80% = 72%.\n> — *CTGTP1-Transfer-Pricing-Guide.txt*",
+      "sources": [
+        "CTGGCT1-Corporate-Tax-General-Guide.txt",
+        "CTGTP1-Transfer-Pricing-Guide.txt",
+        "Federal-Decree-Law-No-47-of-2022-and-amendments.txt"
+      ],
+      "top_score": 0.6512
+    },
+    {
+      "id": "E10",
+      "factor": "A2",
+      "question": "Which categories of taxable person must prepare audited financial statements?",
+      "expected_keywords": [
+        "50,000,000",
+        "qualifying free zone",
+        "50 million"
+      ],
+      "passed": true,
+      "answer": "Most relevant extracts from the legislation (offline mode, no LLM):\n\n> If a Tax Group derives Revenue exceeding AED 50 million on a consolidated basis during the relevant Tax Period, the consolidated Financial Statements of the Tax Group (as the Taxable Person) will be required to be audited.\n> — *CTGACS1-Accounting-Standards-Guide.txt*\n\n> This means that the Financial Statements must be checked by an external licensed auditor.375 The following Persons are required to maintain audited Financial Statements:376 • A Taxable Person deriving Revenue exceeding AED 50,000,000 during the relevant Tax Period; and • A Qualifying Free Zone Person.\n> — *CTGGCT1-Corporate-Tax-General-Guide.txt*\n\n> For the purposes of the Corporate Tax Law, a Taxable Person is required to prepare Financial Statements based on applicable Accounting Standards.\n> — *CTGFZP1-Free-Zone-Persons-Guide.txt*",
+      "sources": [
+        "CTGACS1-Accounting-Standards-Guide.txt",
+        "CTGFZP1-Free-Zone-Persons-Guide.txt",
+        "CTGGCT1-Corporate-Tax-General-Guide.txt"
+      ],
+      "top_score": 0.6634
+    },
+    {
+      "id": "E11",
+      "factor": "D3",
+      "question": "What is the penalty rate on unpaid corporate tax?",
+      "expected_keywords": [
+        "14%",
+        "fourteen percent"
+      ],
+      "passed": true,
+      "answer": "Most relevant extracts from the legislation (offline mode, no LLM):\n\n> The FTA refunds the penalty amount of AED 10,000 by crediting the Company B’s EmaraTax Corporate Tax account.\n> — *CTP006-Waiver-Late-Registration-Penalty.txt*\n\n> Since Company C submits its Tax Return within seven months from the end of its first Tax Period, the FTA waives the Late Registration Penalty of AED 10,000 in Company C’s EmaraTax Corporate Tax account.\n> — *CTP006-Waiver-Late-Registration-Penalty.txt*\n\n> A monthly penalty of 14% per annum, for each month or part thereof, on the unsettled Payable Tax amount from the day following the due date of payment and on the same date monthly thereafter. 2.\n> — *Cabinet-Decision-No-75-of-2023-and-amendments-Penalties.txt*",
+      "sources": [
+        "CTP006-Waiver-Late-Registration-Penalty.txt",
+        "Cabinet-Decision-No-75-of-2023-and-amendments-Penalties.txt",
+        "Determination-of-Taxable-Income-Guide.txt"
+      ],
+      "top_score": 0.6337
+    },
+    {
+      "id": "E12",
+      "factor": "D2",
+      "question": "Until what date does the small business relief threshold apply?",
+      "expected_keywords": [
+        "2026",
+        "31 December 2026"
+      ],
+      "passed": true,
+      "answer": "Most relevant extracts from the legislation (offline mode, no LLM):\n\n> Revenue threshold In order to elect for Small Business Relief, an eligible Taxable Person’s Revenue must be below or equal to AED 3,000,000 for the relevant Tax Period and all previous Tax Periods4.\n> — *CTGSBR-Small-Business-Relief-Guide.txt*\n\n> Where a Taxable Person’s Revenue exceeds AED 3,000,000 in a Tax Period, the Taxable Person will no longer be able to elect for Small Business Relief, even if its Revenue is equal to or falls below the AED 3,000,000 threshold in subsequent Tax Periods.5 4 The first Tax Period in relation to Corporate Tax commences on or after 1 June 2023. 5 Article 2(3) of Ministerial Decision No. 73 of 2023.\n> — *CTGSBR-Small-Business-Relief-Guide.txt*\n\n> However, if its Revenue for the 31 December 2025 Tax Period does exceed AED 3,000,000, it will no longer be eligible for Small Business Relief.\n> — *CTGSBR-Small-Business-Relief-Guide.txt*",
+      "sources": [
+        "CTGSBR-Small-Business-Relief-Guide.txt",
+        "Ministerial-Decision-No-73-of-2023-Small-Business-Relief.txt"
+      ],
+      "top_score": 0.6416
+    },
+    {
+      "id": "E13",
+      "factor": "B3",
+      "question": "What happens to a qualifying free zone person that breaches the de minimis threshold?",
+      "expected_keywords": [
+        "five",
+        "4",
+        "four",
+        "Tax Period"
+      ],
+      "passed": true,
+      "answer": "Most relevant extracts from the legislation (offline mode, no LLM):\n\n> The non-qualifying Revenue must meet the de minimis requirements The de minimis requirements are met if the Free Zone Person’s non-qualifying Revenue does not exceed the lower of: • AED 5,000,000, or • 5% of its total Revenue.\n> — *CTGFZP1-Free-Zone-Persons-Guide.txt*\n\n> Taxation of a QFZP If the Free Zone Person meets all the conditions (including the de minimis requirements) to be a QFZP, it will be subject to Corporate Tax at the following rates: • 0% on its Qualifying Income, and • 9% on its Taxable Income that is not Qualifying Income.\n> — *CTGFZP1-Free-Zone-Persons-Guide.txt*\n\n> For example: • If the Free Zone Person derives Revenue of AED 10,000,000 of which AED 2,000,000 is attributable to a Domestic Permanent Establishment, its total Revenue for the purposes of de minimis calculation will be AED 8,000,000 and the AED 2,000,000 will not be considered as non-qualifying Revenue.\n> — *CTGFZP1-Free-Zone-Persons-Guide.txt*",
+      "sources": [
+        "Basic-Tax-Bulletin-Free-Zone-Persons.txt",
+        "CTGFZP1-Free-Zone-Persons-Guide.txt",
+        "CTGGCT1-Corporate-Tax-General-Guide.txt",
+        "CTGTXR1-Corporate-Tax-Returns-Guide.txt",
+        "Federal-Decree-Law-No-47-of-2022-and-amendments.txt"
+      ],
+      "top_score": 0.6743
+    },
+    {
+      "id": "E14",
+      "factor": "A1",
+      "question": "What is the penalty for failure to keep required records?",
+      "expected_keywords": [
+        "10,000",
+        "AED 10,000"
+      ],
+      "passed": true,
+      "answer": "Most relevant extracts from the legislation (offline mode, no LLM):\n\n> Failure of the Person conducting a Business or Business Activity or having a Tax obligation under the Tax Procedures Law or the Corporate Tax Law to keep the required records and other information specified in the Tax Procedures Law and the Corporate Tax Law.\n> — *Cabinet-Decision-No-75-of-2023-and-amendments-Penalties.txt*\n\n> Failure of the Person conducting Business or Business Activity or having a Tax obligation under the Tax Procedures Law or the Corporate Tax Law to submit the data, records and documents related to Tax in Arabic to the Authority when requested. 5,000 3.\n> — *Cabinet-Decision-No-75-of-2023-and-amendments-Penalties.txt*\n\n> Failure of a Person to submit, or late submission of a Declaration to the Authority, as required in accordance with the provisions of the Corporate Tax Law. 1. 500 for each month, or part thereof, for the\n> — *Cabinet-Decision-No-75-of-2023-and-amendments-Penalties.txt*",
+      "sources": [
+        "CTP006-Waiver-Late-Registration-Penalty.txt",
+        "Cabinet-Decision-No-75-of-2023-and-amendments-Penalties.txt"
+      ],
+      "top_score": 0.5341
+    },
+    {
+      "id": "E15",
+      "factor": "B1",
+      "question": "What is the transfer pricing documentation threshold for UAE companies?",
+      "expected_keywords": [
+        "200,000,000",
+        "200 million",
+        "AED 200"
+      ],
+      "passed": true,
+      "answer": "Most relevant extracts from the legislation (offline mode, no LLM):\n\n> Summary of the UAE Transfer Pricing documentation requirements The relevant UAE legislation has outlined five Transfer Pricing documentation requirements for certain Taxable Persons that are required to be prepared for each Tax Period:18 1.\n> — *CTGTP1-Transfer-Pricing-Guide.txt*\n\n> These distinct types of Transfer Pricing documentation are further detailed below. 6.5.\n> — *CTGTP1-Transfer-Pricing-Guide.txt*\n\n> Transfer Pricing documentation prepared for each period.\n> — *CTGTP1-Transfer-Pricing-Guide.txt*",
+      "sources": [
+        "CTGTP1-Transfer-Pricing-Guide.txt"
+      ],
+      "top_score": 0.7366
+    }
+  ]
+}

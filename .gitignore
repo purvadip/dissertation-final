@@ -1,13 +1,19 @@
 # Participant interview data: never commit (ethics protocol, see README)
 Interview_*
-*interview*transcript*
+interview_*
 *Transcript*
+*transcript*
 
-# Local secrets and environments
+# Secrets
 .env
-.venv/
-venv/
+.streamlit/secrets.toml
 
-# Python
+# Generated
+.cache/
+results/*_llm.json
 __pycache__/
 *.pyc
+.pytest_cache/
+.venv/
+venv/
+*.egg-info/

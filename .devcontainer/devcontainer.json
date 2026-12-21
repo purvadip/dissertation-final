@@ -1,0 +1,9 @@
+{
+  "name": "UAE CT Compliance RAG",
+  "image": "mcr.microsoft.com/devcontainers/python:3.12",
+  "postCreateCommand": "pip install -r requirements.txt pytest && python -m uae_ct_rag build-index",
+  "postAttachCommand": "streamlit run app.py --server.headless true",
+  "forwardPorts": [8501],
+  "portsAttributes": { "8501": { "label": "Streamlit demo", "onAutoForward": "openPreview" } },
+  "customizations": { "codespaces": { "openFiles": ["README.md"] }, "vscode": { "extensions": ["ms-python.python"] } }
+}
