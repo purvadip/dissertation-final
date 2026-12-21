@@ -1,0 +1,13 @@
+# Participant interview data: never commit (ethics protocol, see README)
+Interview_*
+*interview*transcript*
+*Transcript*
+
+# Local secrets and environments
+.env
+.venv/
+venv/
+
+# Python
+__pycache__/
+*.pyc
