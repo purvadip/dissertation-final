@@ -2,12 +2,15 @@
 
 ### A retrieval-augmented compliance assistant and practitioner-derived risk framework for UAE Corporate Tax
 
+[![Live demo](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://uae-ct-compliance.streamlit.app/)
 [![CI](https://github.com/purvadip/dissertation-final/actions/workflows/ci.yml/badge.svg)](https://github.com/purvadip/dissertation-final/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/python-3.10%2B-blue)
 ![License: MIT](https://img.shields.io/badge/license-MIT-green)
 [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/purvadip/dissertation-final?quickstart=1)
 
 MSc Business Analytics dissertation (BEMM828), University of Exeter Business School · [Read the report (PDF)](docs/BEMM828_Final_Report.pdf)
+
+**▶ Try it live: [uae-ct-compliance.streamlit.app](https://uae-ct-compliance.streamlit.app/)**. No sign-up or install needed.
 
 ![Streamlit demo: a question answered from the legislation with cited sources and framework factors](docs/images/app-ask.png)
 
@@ -34,7 +37,9 @@ Two questions follow, and this project answers both:
 
 ## Quick start
 
-**Option 1: in the browser, no install.** Click **Open in GitHub Codespaces** above. The container installs dependencies, builds the index and opens the Streamlit app on port 8501.
+**Option 1: the live demo.** Open [uae-ct-compliance.streamlit.app](https://uae-ct-compliance.streamlit.app/).
+
+**Option 1b: your own copy in the browser.** Click **Open in GitHub Codespaces** above. The container installs dependencies, builds the index and opens the Streamlit app on port 8501.
 
 **Option 2: locally (Python 3.10+).**
 
