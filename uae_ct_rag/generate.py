@@ -79,9 +79,10 @@ Limits:
 def claude_answer(question: str, passages: list[Passage], api_key: str, model: str = "claude-opus-5-6",
                   effort: str = "medium", client=None) -> str:
     """Generate a cited answer with Claude, restricted to the retrieved passages."""
-    import anthropic  # deferred so offline use and tests need no SDK install
+    if client is None:
+        import anthropic  # deferred so offline use and tests need no SDK install
 
-    client = client or anthropic.Anthropic(api_key=api_key)
+        client = anthropic.Anthropic(api_key=api_key)
     response = client.beta.messages.create(
         model=model,
         # Room for adaptive thinking plus a ~250-word answer; a hard ceiling on
