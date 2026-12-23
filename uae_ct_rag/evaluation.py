@@ -136,7 +136,7 @@ def run_evaluation(assistant: ComplianceAssistant, offline: bool = False, out_di
         "metric": "expected value in generated answer" if mode == "llm"
                   else f"expected value in top-{assistant.settings.top_k} retrieved passages",
         "embedding_model": assistant.settings.embedding_model,
-        "llm_model": assistant.settings.llm_model if mode == "llm" else None,
+        "llm_model": assistant.model if mode == "llm" else None,
         "passed": passed,
         "total": len(rows),
         "by_factor": dict(sorted(by_factor.items())),

@@ -47,6 +47,63 @@ def llm_answer(question: str, passages: list[Passage], api_key: str, model: str 
     return response.choices[0].message.content or ""
 
 
+# The Claude prompt keeps the dissertation's grounding rules but asks for a fixed,
+# reader-first layout: practitioners testing the demo found a list of extracts hard
+# to act on, so the direct answer now comes first and the citations follow.
+CLAUDE_SYSTEM_PROMPT = """You answer questions about UAE Corporate Tax for small and medium-sized
+businesses and their advisers. You work only from the legislative passages supplied with each
+question: the Corporate Tax Law, Cabinet and Ministerial Decisions, FTA Decisions and FTA guides.
+
+How to answer:
+- Start with a direct answer of one to three sentences, in plain English, that a business owner
+  can act on. If the answer depends on facts the question does not give, say which facts, and
+  answer for each likely case.
+- Then give the rule or rules behind it under the heading "What the law says". State every
+  amount, threshold, rate and deadline exactly, and cite the instrument and article for each one,
+  for example "Article 21 of the Corporate Tax Law" or "Ministerial Decision No. 73 of 2023,
+  Article 2". Name the source file in brackets after each citation.
+- If there is a practical next step, add it under "What to do next".
+- Keep the whole answer under about 250 words, and use short bullet points rather than long
+  paragraphs.
+
+Limits:
+- Use only the supplied passages. Do not add rules, figures or dates from general knowledge,
+  even if you believe them to be correct.
+- If the passages do not settle the question, say so plainly, say what they do cover, and
+  suggest what to check instead.
+- Worked examples in the FTA guides illustrate a rule; quote the rule itself, not the example's
+  figures, unless the example is the clearest statement of it.
+- Describe what the law says, not how the FTA is likely to enforce it. This is not tax advice."""
+
+
+def claude_answer(question: str, passages: list[Passage], api_key: str, model: str = "claude-opus-5-6",
+                  effort: str = "medium", client=None) -> str:
+    """Generate a cited answer with Claude, restricted to the retrieved passages."""
+    import anthropic  # deferred so offline use and tests need no SDK install
+
+    client = client or anthropic.Anthropic(api_key=api_key)
+    response = client.beta.messages.create(
+        model=model,
+        # Room for adaptive thinking plus a ~250-word answer; a hard ceiling on
+        # what one question on the public demo can cost.
+        max_tokens=8000,
+        output_config={"effort": effort},
+        # If a safety classifier declines, the API re-runs the request on its
+        # recommended fallback model instead of returning nothing.
+        betas=["server-side-fallback-2026-07-01"],
+        fallbacks="default",
+        system=CLAUDE_SYSTEM_PROMPT,
+        messages=[{"role": "user", "content": build_user_message(question, passages)}],
+    )
+    if response.stop_reason == "refusal":
+        return ("The model declined to answer this question. The retrieved passages are listed below, "
+                "so you can still read the relevant law directly.")
+    text = "".join(block.text for block in response.content if block.type == "text").strip()
+    if response.stop_reason == "max_tokens":
+        text += "\n\n*(The answer was cut short. Check the passages below for the full rule.)*"
+    return text
+
+
 _STOPWORDS = set(
     """a an and are as at be been but by can do does for from has have how i if in is it its me my
     of on or our so that the their them then there these they this to under was we what when where

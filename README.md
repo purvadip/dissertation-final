@@ -28,7 +28,9 @@ Two questions follow, and this project answers both:
 ## Features
 
 - **Grounded Q&A over 20 UAE CT instruments and FTA guides.** Answers are restricted to retrieved passages, and every passage is cited by source file with its similarity score.
-- **Runs with or without an API key.** With `OPENAI_API_KEY` set, GPT-4o-mini writes a cited answer at temperature 0. Without one, an **offline extractive mode** quotes the most relevant sentences from the law, so nothing can be hallucinated and the demo costs nothing.
+- **A plain-English answer first, citations after.** With `ANTHROPIC_API_KEY` set, Claude Opus 5.6 gives a direct answer, then "What the law says" with every figure cited to its instrument and article, using only the retrieved passages. GPT-4o-mini, the model evaluated in the dissertation, remains available with `OPENAI_API_KEY`.
+- **Works without any key.** A search-only mode quotes the best-matching sentences from the law and shows the full passages, so nothing is generated and nothing costs money.
+- **Spending guards on the public demo.** AI answers are capped per visitor session and per day, and the app falls back to search-only mode if the API key's monthly spend limit is reached.
 - **Compliance-risk framework tagging.** Retrieved passages are mapped to factor codes A1–D3, such as records, related parties and free zone status.
 - **An interactive framework explorer.** A tier × severity matrix shows the nine practitioner-derived factors with their indicators and statutory anchors.
 - **Built-in evaluation.** It includes 15 factual look-ups with verifiable answers and 12 realistic SME scenarios, and the results are saved as JSON.
@@ -55,11 +57,13 @@ Open http://localhost:8501. The first run downloads the 90 MB embedding model an
 
 On macOS or Linux, `make setup && make app` does the same in one command.
 
-**Optional: generated answers.** Paste an OpenAI key into the app's sidebar, or set it before launching:
+**Optional: AI answers.** Set a Claude API key before launching (or an OpenAI key to reproduce the dissertation's GPT runs):
 
 ```bash
-export OPENAI_API_KEY=sk-...        # Windows PowerShell: $env:OPENAI_API_KEY="sk-..."
+export ANTHROPIC_API_KEY=sk-ant-...   # Windows PowerShell: $env:ANTHROPIC_API_KEY="sk-ant-..."
 ```
+
+Get a key from the [Claude Console](https://platform.claude.com/). If both keys are set, Claude is used; `CTRAG_LLM_PROVIDER=openai` forces GPT.
 
 ### Command line
 
@@ -81,7 +85,7 @@ flowchart LR
     C --> D[("FAISS index<br/>cosine similarity")]
     Q(["Question"]) --> D
     D --> E["Top-k passages<br/>with source + score"]
-    E --> F["GPT-4o-mini<br/>answer only from passages"]
+    E --> F["Claude Opus 5.6 (demo) / GPT-4o-mini (dissertation)<br/>answer only from passages"]
     E --> G["Offline mode<br/>cited extracts"]
     E --> H["Framework factor tags<br/>A1–D3"]
     X["Interview transcripts"] -. "never indexed,<br/>never sent to an API" .-x A
@@ -92,7 +96,7 @@ flowchart LR
 | Chunking | 400-word sliding window, 80-word overlap | The FTA documents are inconsistently formatted. The overlap keeps a rule or figure near a boundary retrievable. |
 | Embedding | `sentence-transformers/all-MiniLM-L6-v2`, run locally | Fast and free, and no legislative text leaves the machine for indexing |
 | Search | FAISS `IndexFlatIP` on L2-normalised vectors (cosine similarity) | Exact search is fine for about 1,000 chunks |
-| Generation | GPT-4o-mini, temperature 0, system prompt restricting answers to the passages and requiring citations | Every answer is traceable to a public instrument |
+| Generation | Claude Opus 5.6 in the demo (adaptive thinking, medium effort); GPT-4o-mini at temperature 0 in the dissertation. Both are restricted to the passages and must cite them. | Every answer is traceable to a public instrument |
 | Tagging | Transparent word-boundary keyword rules, A1–D3 | Explainable link to the framework. It is deliberately not a black-box classifier. |
 
 ## The compliance-risk framework
@@ -144,18 +148,29 @@ Weights were rejected on purpose. Four interviews can't justify numeric weights,
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
-| `OPENAI_API_KEY` | *(unset → offline mode)* | Turns on generated answers |
-| `OPENAI_MODEL` | `gpt-4o-mini` | Generation model |
+| `ANTHROPIC_API_KEY` | *(unset)* | Turns on Claude answers |
+| `CLAUDE_MODEL` / `CLAUDE_EFFORT` | `claude-opus-5-6` / `medium` | Claude model and effort level |
+| `OPENAI_API_KEY` / `OPENAI_MODEL` | *(unset)* / `gpt-4o-mini` | The dissertation's GPT path |
+| `CTRAG_LLM_PROVIDER` | `auto` | `claude`, `openai`, or `auto` (Claude if its key is set). With no key, the app runs search-only. |
+| `CTRAG_SESSION_LIMIT` / `CTRAG_DAILY_LIMIT` | `10` / `150` | Web app only: AI answers per visitor session and per day |
 | `CTRAG_EMBEDDING_MODEL` | `all-MiniLM-L6-v2` | Any sentence-transformers model. `hashing` gives a dependency-free test embedder. |
 | `CTRAG_TOP_K` / `CTRAG_CHUNK_SIZE` / `CTRAG_CHUNK_OVERLAP` | `5` / `400` / `80` | Retrieval parameters |
 
 ## Deploying a public demo
 
-The app is ready for [Streamlit Community Cloud](https://streamlit.io/cloud). Choose **New app**, pick this repo and `app.py`, and deploy. It runs in offline mode by default. To enable generated answers for visitors, add `OPENAI_API_KEY` under *App settings → Secrets*. Note that this spends your API credit.
+The live demo runs on [Streamlit Community Cloud](https://streamlit.io/cloud): choose **New app**, pick this repo and `app.py`, and deploy. Without a key it runs search-only.
+
+To turn on AI answers for visitors, add the key under *App settings → Secrets*:
+
+```toml
+ANTHROPIC_API_KEY = "sk-ant-..."
+```
+
+Every visitor's question then spends your API credit, a few US cents per question on Claude Opus 5.6 (about 3,000 input tokens plus the model's thinking and answer). Use a key from a dedicated workspace in the Claude Console with a monthly spend limit set on that workspace; that limit is the real cap, and the app's per-session and per-day limits stop any one visitor using it up.
 
 ## Tech stack
 
-Python · sentence-transformers · FAISS · OpenAI API · Streamlit · NumPy · pytest · GitHub Actions
+Python · sentence-transformers · FAISS · Claude API · OpenAI API · Streamlit · NumPy · pytest · GitHub Actions
 
 ## Ethics and data
 
@@ -169,6 +184,7 @@ The code exactly as submitted is kept on the [`dissertation-submission`](https:/
 
 - The API key comes from the environment instead of source code. The original placeholder check could never trigger.
 - An offline extractive mode was added.
+- The live demo answers with Claude Opus 5.6, using a prompt that puts a plain-English answer first. The GPT-4o-mini path and its original prompt are unchanged.
 - The index is cached on disk.
 - Two byte-identical duplicate corpus files were removed, leaving 20 unique instruments instead of 22 files.
 - Factor tagging now uses word boundaries and explicit article references. Previously, bare numbers like "18" or "56" also matched years and page numbers.

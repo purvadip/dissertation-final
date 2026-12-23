@@ -2,12 +2,26 @@
 
 from __future__ import annotations
 
+import datetime as dt
 import json
+import os
+import threading
 
 import streamlit as st
 
-from uae_ct_rag import ComplianceAssistant, Settings
-from uae_ct_rag.config import REPO_ROOT, openai_api_key
+# Streamlit Community Cloud keeps keys in st.secrets; the package reads the
+# environment, so copy the settings it knows about across before it loads.
+_SETTING_NAMES = ("ANTHROPIC_API_KEY", "OPENAI_API_KEY", "CTRAG_LLM_PROVIDER", "CLAUDE_MODEL", "CLAUDE_EFFORT",
+                  "OPENAI_MODEL", "CTRAG_SESSION_LIMIT", "CTRAG_DAILY_LIMIT")
+try:
+    for _name in _SETTING_NAMES:
+        if _name in st.secrets and not os.environ.get(_name):
+            os.environ[_name] = str(st.secrets[_name])
+except Exception:  # no secrets file locally
+    pass
+
+from uae_ct_rag import ComplianceAssistant, Settings  # noqa: E402
+from uae_ct_rag.config import REPO_ROOT  # noqa: E402
 from uae_ct_rag.evaluation import EVAL_QUESTIONS, SCENARIO_QUESTIONS
 from uae_ct_rag.framework import FRAMEWORK, LABELS
 
@@ -22,29 +36,73 @@ EXAMPLES = [
 ]
 
 
+MODEL_NAMES = {"claude-opus-5-6": "Claude Opus 5.6", "claude-sonnet-5-6": "Claude Sonnet 5.6",
+               "claude-haiku-5-5": "Claude Haiku 5.5", "gpt-4o-mini": "GPT-4o-mini"}
+
+# Spending guards for the public demo. The real cap is the monthly spend limit on
+# the API key's workspace; these stop one visitor, or a bot, from using it all up.
+SESSION_LIMIT = int(os.environ.get("CTRAG_SESSION_LIMIT", "10"))   # AI answers per browser session
+DAILY_LIMIT = int(os.environ.get("CTRAG_DAILY_LIMIT", "150"))      # AI answers per day, all visitors
+
+
 @st.cache_resource(show_spinner="Loading the legislative index (first run embeds the corpus, ~30s)…")
 def load_assistant() -> ComplianceAssistant:
     return ComplianceAssistant.create(Settings())
 
 
-def secret_key() -> str | None:
+@st.cache_resource
+def daily_counter() -> dict:
+    return {"date": dt.date.today(), "count": 0, "lock": threading.Lock()}
+
+
+def take_ai_quota() -> str | None:
+    """Count one AI answer. Returns a reason string if a limit has been reached."""
+    if st.session_state.get("ai_answers", 0) >= SESSION_LIMIT:
+        return f"You've used this session's {SESSION_LIMIT} AI answers."
+    counter = daily_counter()
+    with counter["lock"]:
+        if counter["date"] != dt.date.today():
+            counter["date"], counter["count"] = dt.date.today(), 0
+        if counter["count"] >= DAILY_LIMIT:
+            return "The demo has reached today's limit of AI answers."
+        counter["count"] += 1
+    st.session_state.ai_answers = st.session_state.get("ai_answers", 0) + 1
+    return None
+
+
+def describe_error(exc: Exception) -> str:
+    """A short, visitor-facing reason for a failed AI answer."""
     try:
-        return st.secrets.get("OPENAI_API_KEY")  # Streamlit Community Cloud / .streamlit/secrets.toml
-    except Exception:
-        return None
+        import anthropic
+    except ImportError:
+        anthropic = None
+    if anthropic is not None:
+        if isinstance(exc, anthropic.EnforcedSpendLimitReachedError):
+            return "The demo's monthly AI budget has been used up."
+        if isinstance(exc, anthropic.AuthenticationError):
+            return "The demo's API key was rejected."
+        if isinstance(exc, anthropic.RateLimitError):
+            return "The AI service is busy right now."
+        if isinstance(exc, anthropic.APIStatusError):
+            return f"The AI service returned an error ({exc.status_code})."
+        if isinstance(exc, anthropic.APIConnectionError):
+            return "The AI service could not be reached."
+    return f"The AI answer failed ({type(exc).__name__})."
 
 
 # ---------------------------------------------------------------- sidebar
 with st.sidebar:
     st.header("Settings")
-    default_key = openai_api_key() or secret_key() or ""
-    user_key = st.text_input("OpenAI API key (optional)", type="password",
-                             help="Used only for this session to generate answers. Without a key the app runs "
-                                  "offline: retrieval plus cited extracts, no LLM.")
-    api_key = user_key.strip() or default_key or None
-    use_llm = st.toggle("Generate answer with GPT", value=bool(api_key), disabled=not api_key)
+    assistant = load_assistant()
+    model_name = MODEL_NAMES.get(assistant.model, assistant.model)
+    use_llm = st.toggle(f"Write the answer with {model_name}" if assistant.online else "AI answers (no API key set)",
+                        value=assistant.online, disabled=not assistant.online,
+                        help="Off: no AI. The app only finds and quotes the most relevant passages.")
     top_k = st.slider("Passages to retrieve (top-k)", 3, 10, 5)
-    st.caption(f"Mode: **{'GPT (' + Settings().llm_model + ')' if use_llm else 'Offline extractive'}**")
+    if use_llm:
+        st.caption(f"Mode: **AI answer ({model_name})**. Up to {SESSION_LIMIT} AI answers per session.")
+    else:
+        st.caption("Mode: **Search only (no AI)**")
     st.divider()
     st.markdown(
         "**From Rulebook to Risk Signal**  \nMSc Business Analytics dissertation, University of Exeter.  \n"
@@ -55,8 +113,10 @@ with st.sidebar:
 
 st.title("⚖️ UAE Corporate Tax Compliance Assistant")
 st.markdown(
-    "Retrieval-augmented answers grounded **only** in UAE Corporate Tax legislation and FTA guidance, "
-    "with every passage cited and mapped to the dissertation's compliance-risk factors."
+    "Ask a question about UAE Corporate Tax. The app finds the governing rules across the Corporate Tax Law, "
+    "Cabinet and Ministerial Decisions and FTA guides, then answers **only** from those passages, citing each one "
+    "so you can check it. It is built for advisers and SME owners who need to find the right provision quickly; "
+    "it is a research prototype, not tax advice."
 )
 
 tab_ask, tab_framework, tab_eval, tab_about = st.tabs(["🔎 Ask the legislation", "🧭 Risk framework",
@@ -64,9 +124,6 @@ tab_ask, tab_framework, tab_eval, tab_about = st.tabs(["🔎 Ask the legislation
 
 # ---------------------------------------------------------------- ask
 with tab_ask:
-    assistant = load_assistant()
-    assistant.api_key = api_key
-
     if "question" not in st.session_state:
         st.session_state.question = EXAMPLES[0]
 
@@ -90,26 +147,40 @@ with tab_ask:
     question = st.text_area("Your question", key="question", height=90)
 
     if st.button("Ask", type="primary") and question.strip():
-        with st.spinner("Retrieving and answering…"):
+        want_ai = use_llm
+        if want_ai and (reason := take_ai_quota()):
+            st.info(f"{reason} Showing search results instead.")
+            want_ai = False
+        with st.spinner("Searching the legislation and writing the answer…" if want_ai else "Searching the legislation…"):
             try:
-                answer = assistant.ask(question.strip(), offline=not use_llm, top_k=top_k)
-            except Exception as exc:  # surface API errors (bad key, quota) without crashing the app
-                st.error(f"Generation failed: {exc}. Falling back to offline mode.")
+                answer = assistant.ask(question.strip(), offline=not want_ai, top_k=top_k)
+            except Exception as exc:  # API errors (budget, key, outage) must not break the demo
+                st.warning(f"{describe_error(exc)} Showing search results instead.")
                 answer = assistant.ask(question.strip(), offline=True, top_k=top_k)
 
         left, right = st.columns([3, 2])
         with left:
-            st.subheader("Answer")
-            st.markdown(answer.answer)
-        with right:
-            st.subheader("Framework factors")
-            if answer.factors:
-                st.markdown(" ".join(f"`{code}` {LABELS[code]}  \n" for code in answer.factors))
+            if answer.mode == "llm":
+                st.subheader("Answer")
+                st.caption(f"Written by {MODEL_NAMES.get(answer.model, answer.model)} using only the passages "
+                           "listed below. Check the cited provisions before relying on it.")
+                st.markdown(answer.answer)
             else:
-                st.caption("No factor keywords in the retrieved passages.")
+                st.subheader("Search results (no AI answer)")
+                st.caption("The sentences from the legislation that best match your question. This mode finds where "
+                           "the law covers your question; it does not interpret it. Open the passages below to read "
+                           "the full context.")
+                st.markdown(answer.answer.split("\n\n", 1)[-1])
+        with right:
             st.subheader("Sources")
             for s in answer.sources:
                 st.markdown(f"- {s}")
+            if answer.factors:
+                with st.expander("Related compliance-risk factors"):
+                    st.caption("Risk factors from the dissertation's framework whose topics appear in these passages. "
+                               "They show which compliance risks this rule relates to, not part of the answer. "
+                               "See the Risk framework tab.")
+                    st.markdown(" ".join(f"`{code}` {LABELS[code]}  \n" for code in answer.factors))
 
         st.subheader("Retrieved passages")
         for i, p in enumerate(answer.passages, 1):
@@ -167,7 +238,8 @@ with tab_about:
         """
 **Pipeline:** 20 legislative instruments and FTA guides → 400-word chunks with 80-word overlap →
 `all-MiniLM-L6-v2` sentence embeddings → FAISS cosine index → top-k retrieval → answer restricted to the
-retrieved text (GPT-4o-mini, temperature 0) → passages tagged with framework factors A1–D3.
+retrieved text (Claude Opus 5.6 in this demo; GPT-4o-mini, temperature 0, in the dissertation's evaluation) →
+passages tagged with framework factors A1–D3.
 
 **Why retrieval?** Every answer is traceable to a public instrument, which separates this from a general-purpose
 chatbot. It does not make an answer *correct*: the dissertation found the prototype is defensible as an

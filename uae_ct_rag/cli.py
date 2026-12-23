@@ -11,7 +11,7 @@ from .pipeline import Answer, ComplianceAssistant
 
 
 def _print_answer(a: Answer) -> None:
-    print(f"\nAnswer ({'GPT, grounded in retrieved text' if a.mode == 'llm' else 'offline extractive'}):\n")
+    print(f"\nAnswer ({a.model + ', grounded in retrieved text' if a.mode == 'llm' else 'offline extractive'}):\n")
     print(a.answer)
     if a.factors:
         print("\nFramework factors: " + ", ".join(a.factor_labels()))
@@ -24,8 +24,8 @@ def _print_answer(a: Answer) -> None:
 def _assistant(args) -> ComplianceAssistant:
     assistant = ComplianceAssistant.create(Settings(), verbose=True)
     if not assistant.online and not args.offline:
-        print("Note: OPENAI_API_KEY is not set, so running in offline mode "
-              "(retrieval + cited extracts, no LLM). Set the key for generated answers.\n")
+        print("Note: no API key is set, so running in offline mode (retrieval + cited extracts, no LLM). "
+              "Set ANTHROPIC_API_KEY (Claude) or OPENAI_API_KEY (GPT) for generated answers.\n")
     return assistant
 
 

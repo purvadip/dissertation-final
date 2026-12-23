@@ -9,6 +9,7 @@ dependencies = [
     "numpy>=1.26",
     "faiss-cpu>=1.8",
     "sentence-transformers>=3.0",
+    "anthropic>=2.5,<3",
     "openai>=1.40",
 ]
 

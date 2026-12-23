@@ -1,5 +1,8 @@
 import json
 
+import pytest
+
+from uae_ct_rag import ComplianceAssistant
 from uae_ct_rag.config import openai_api_key
 from uae_ct_rag.evaluation import EVAL_QUESTIONS, run_evaluation
 from uae_ct_rag.generate import build_user_message, extractive_answer
@@ -77,3 +80,60 @@ def test_llm_mode_sends_grounded_prompt(assistant, monkeypatch):
     assert calls["api_key"] == "sk-test" and calls["temperature"] == 0
     assert calls["messages"][0]["content"].startswith("You are a UAE corporate tax compliance assistant")
     assert "[Source:" in calls["messages"][1]["content"]
+
+
+class _FakeClaude:
+    """Stands in for anthropic.Anthropic: records the request, returns a canned reply."""
+
+    def __init__(self, stop_reason="end_turn", text="You lose Small Business Relief (Ministerial Decision No. 73 of 2023)."):
+        import types
+
+        self.calls = {}
+        outer = self
+
+        def create(**kwargs):
+            outer.calls.update(kwargs)
+            content = [types.SimpleNamespace(type="thinking", thinking=""),
+                       types.SimpleNamespace(type="text", text=text)]
+            return types.SimpleNamespace(stop_reason=stop_reason, content=content)
+
+        self.beta = types.SimpleNamespace(messages=types.SimpleNamespace(create=create))
+
+
+def test_claude_answer_sends_grounded_request():
+    from uae_ct_rag.generate import CLAUDE_SYSTEM_PROMPT, claude_answer
+    from uae_ct_rag.index import Passage
+
+    fake = _FakeClaude()
+    passages = [Passage(text="Revenue must not exceed AED 3,000,000.", source="CTGSBR-Small-Business-Relief-Guide.txt",
+                        start_word=0, score=0.6)]
+    text = claude_answer("Revenue rose to AED 4m. Does SBR still apply?", passages, "key", client=fake)
+    assert text.startswith("You lose Small Business Relief")  # thinking block skipped, text kept
+    sent = fake.calls
+    assert sent["model"] == "claude-opus-5-6" and sent["system"] == CLAUDE_SYSTEM_PROMPT
+    assert sent["output_config"] == {"effort": "medium"} and sent["fallbacks"] == "default"
+    assert "[Source: CTGSBR-Small-Business-Relief-Guide.txt]" in sent["messages"][0]["content"]
+    assert "temperature" not in sent  # sampling parameters are rejected by current Claude models
+
+
+def test_claude_refusal_and_truncation_are_explained():
+    from uae_ct_rag.generate import claude_answer
+
+    assert "declined" in claude_answer("q", [], "key", client=_FakeClaude(stop_reason="refusal"))
+    assert "cut short" in claude_answer("q", [], "key", client=_FakeClaude(stop_reason="max_tokens"))
+
+
+def test_provider_selection(settings, monkeypatch):
+    from uae_ct_rag.index import Retriever, hashing_embedder
+
+    retriever = Retriever.build(settings, embed=hashing_embedder())
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-ant-test")
+    claude = ComplianceAssistant(retriever, settings)
+    assert claude.provider == "claude" and claude.online and claude.model == "claude-opus-5-6"
+    monkeypatch.delenv("ANTHROPIC_API_KEY")
+    monkeypatch.setenv("OPENAI_API_KEY", "sk-proj-abc123")
+    gpt = ComplianceAssistant(retriever, settings)
+    assert gpt.provider == "openai" and gpt.model == "gpt-4o-mini"
+    with pytest.raises(ValueError):
+        ComplianceAssistant(retriever, settings, provider="gemini")

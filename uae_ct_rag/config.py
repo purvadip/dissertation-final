@@ -27,14 +27,29 @@ class Settings:
     chunk_size: int = field(default_factory=lambda: int(_env("CTRAG_CHUNK_SIZE", "400")))
     chunk_overlap: int = field(default_factory=lambda: int(_env("CTRAG_CHUNK_OVERLAP", "80")))
     top_k: int = field(default_factory=lambda: int(_env("CTRAG_TOP_K", "5")))
-    # Generation model (OpenAI). The key is read from OPENAI_API_KEY, never from source.
+    # Which model writes the answer: "claude", "openai", or "auto" (Claude if
+    # ANTHROPIC_API_KEY is set, otherwise OpenAI). Keys come from the environment, never from source.
+    llm_provider: str = field(default_factory=lambda: _env("CTRAG_LLM_PROVIDER", "auto").lower())
+    # Claude (the live demo).
+    claude_model: str = field(default_factory=lambda: _env("CLAUDE_MODEL", "claude-opus-5-6"))
+    claude_effort: str = field(default_factory=lambda: _env("CLAUDE_EFFORT", "medium"))
+    # OpenAI (the model evaluated in the dissertation).
     llm_model: str = field(default_factory=lambda: _env("OPENAI_MODEL", "gpt-4o-mini"))
     results_dir: Path = field(default_factory=lambda: Path(_env("CTRAG_RESULTS_DIR", str(REPO_ROOT / "results"))))
 
 
-def openai_api_key() -> str | None:
-    """Return the OpenAI key from the environment, or None if it is unset or a placeholder."""
-    key = os.environ.get("OPENAI_API_KEY", "").strip()
+def _real_key(value: str | None) -> str | None:
+    key = (value or "").strip()
     if not key or key.lower().startswith(("your", "sk-xxx", "<")):
         return None
     return key
+
+
+def openai_api_key() -> str | None:
+    """Return the OpenAI key from the environment, or None if it is unset or a placeholder."""
+    return _real_key(os.environ.get("OPENAI_API_KEY"))
+
+
+def anthropic_api_key() -> str | None:
+    """Return the Claude API key from the environment, or None if it is unset or a placeholder."""
+    return _real_key(os.environ.get("ANTHROPIC_API_KEY"))
